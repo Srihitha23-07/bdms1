@@ -1,0 +1,135 @@
+<!doctype html>
+<html ng-app="bloodApp">
+<head>
+  <meta charset="utf-8">
+  <title>Blood Donor Management System v3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body ng-controller="MainCtrl as vm">
+  <header>
+    <div class="header-inner">
+      <h1>Blood Donor Management</h1>
+      <nav>
+        <a href="" ng-click="vm.view='home'">Home</a>
+        <a href="" ng-click="vm.view='add'">Add</a>
+        <a href="" ng-click="vm.view='about'">About</a>
+        <a href="" ng-click="vm.view='reviews'">Reviews</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section ng-show="vm.view==='home'">
+      <div class="split">
+        <div class="panel">
+          <h2>Donors</h2>
+          <div class="list">
+            <div class="card donor" ng-repeat="d in vm.donors">
+              <div class="card-top">
+                <h3>{{d.name}}</h3>
+                <span class="blood">{{d.bloodGroup}}</span>
+              </div>
+              <p>Age: {{d.age || '-'}}</p>
+              <p>Phone: <a ng-href="tel:{{d.phone}}">{{d.phone}}</a></p>
+              <p>City: {{d.city}}</p>
+              <p class="notes">{{d.notes}}</p>
+              <div class="card-actions">
+                <button ng-click="vm.focusOn(d)">Show on map</button>
+              </div>
+            </div>
+          </div>
+
+          <h2>Receivers</h2>
+          <div class="list">
+            <div class="card receiver" ng-repeat="r in vm.receivers">
+              <div class="card-top">
+                <h3>{{r.name}}</h3>
+                <span class="need">Needs {{r.bloodGroup}}</span>
+              </div>
+              <p>Age: {{r.age || '-'}}</p>
+              <p>Phone: <a ng-href="tel:{{r.phone}}">{{r.phone}}</a></p>
+              <p>City: {{r.city}}</p>
+              <p class="notes">{{r.notes}}</p>
+              <div class="card-actions">
+                <button ng-click="vm.focusOn(r)">Show on map</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel map-panel">
+          <h2>Map — Donors & Receivers</h2>
+          <div id="map" style="height:550px"></div>
+          <p class="map-tip">Red markers = Donors • Blue markers = Receivers</p>
+        </div>
+      </div>
+    </section>
+
+    <section ng-show="vm.view==='add'">
+      <div class="form-wrap">
+        <h2>Add Donor / Receiver</h2>
+        <form ng-submit="vm.addItem()" class="form">
+          <div class="grid">
+            <label>
+              Type:
+              <select ng-model="vm.form.type">
+                <option value="donor">Donor</option>
+                <option value="receiver">Receiver</option>
+              </select>
+            </label>
+            <label>Name: <input ng-model="vm.form.name" required></label>
+            <label>Age: <input ng-model="vm.form.age" type="number" min="0" required></label>
+            <label>Phone: <input ng-model="vm.form.phone" required></label>
+            <label>Blood Group: <input ng-model="vm.form.bloodGroup" required></label>
+            <label>City: <input ng-model="vm.form.city"></label>
+            <label>Latitude: <input ng-model="vm.form.lat" type="number" step="any"></label>
+            <label>Longitude: <input ng-model="vm.form.lng" type="number" step="any"></label>
+            <label class="full">Notes: <textarea ng-model="vm.form.notes" placeholder="Add any additional details (e.g., availability, urgency, etc.)" rows="5"></textarea></label>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Add</button>
+            <button type="button" ng-click="vm.clearForm()" class="muted">Clear</button>
+            <button type="button" ng-click="vm.getMyLocation()" class="muted">📍 Get My Location</button>
+          </div>
+          <p class="age-note">Note: Donors must be <strong>18 years or older</strong>.</p>
+        </form>
+      </div>
+    </section>
+
+    <section ng-show="vm.view==='about'">
+      <div class="content-card">
+        <h2>About</h2>
+        <p>This Blood Donor Management System v3 is a demo application built with Node/Express, MongoDB and AngularJS. The UI has a red & white medical theme, includes donor age validation to prevent registering donors under 18 years old, and automatic location detection.</p>
+        <p>Features: add/list donors & receivers, view them on the map (with colored markers), click-to-call phone links, reviews page, and responsive layout.</p>
+      </div>
+    </section>
+
+    <section ng-show="vm.view==='reviews'">
+      <div class="content-card">
+        <h2>Reviews</h2>
+        <form ng-submit="vm.addReview()" class="form">
+          <label>Your name: <input ng-model="vm.review.name" required></label>
+          <label>Message: <textarea ng-model="vm.review.msg" required></textarea></label>
+          <div class="form-actions"><button type="submit">Send review</button></div>
+        </form>
+        <div class="reviews">
+          <div class="card review" ng-repeat="rv in vm.reviews">
+            <strong>{{rv.name}}</strong> <em>({{rv.createdAt | date:'short'}})</em>
+            <p>{{rv.msg}}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made with ♥ — red & white theme (demo)</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
